@@ -23,9 +23,9 @@ PMD(Physical Medium Dependent)
 AN可以通过PMA的业务接口消息PMA_LINK.request和PMA_LINK.indicate和PMA层通信
 
 
-# 自协商简介
+# AN简介
 
-## 为什么使用自协商
+## 为什么使用AN
 
 在AN还未出现以前，有两个阶段。第一个阶段是单速率，即100Mb/s速率标准还未推出，以太网速率统一为10Mb/s，这时两个设备放在一起，它们可以工作，但是如果双工模式不匹配，会有很多丢包。第二个阶段是多速率，即100Mb/s推出后，甚至是Gigabit速率推出后，需要手动对通信双方的速率和双工模式进行配置，如果不匹配，网络无法连通。
 
@@ -33,5 +33,53 @@ IEEE 802.3u 100Mb/s和IEEE 802.3ab standard Gigabit Ethernet推出后，网络�
 
 设备的速率和双工模式变得越来越多，越来越复杂，为什么要让用户来配置这么麻烦的事情？复杂的配置已经把用户搞得晕头转向，更不用说要配置48 port或者96 port 交换机的网络管理人员！设计一种在通信双方自动协商出最佳速率最佳双工模式的协议，可以大大减少用户和网络管理者的配置工作，也减少配置出错的可能性。
 
-## 自协商如何工作
+## AN如何工作
+
+### 操作模式
+网络设备在连接到媒介后，会自动与对端设备交换一些管理信息，这些信息主要是由每个设备的操作模式构成的，操作模式包括以下内容
+
+* 速率，10BASE-T/100BASE-TX/1000BASE-T/10GBASE-T/…
+
+* 双工，Full Duplex/Half Duplex
+
+* Pause模式，同步/异步
+
+* etc
+
+设备将会发送自己的操作模式，接收对端的操作模式，并决定最佳的操作模式
+
+### 与MAC层的接口
+MAC层通过MII接口对PHY层的工作进行管理(关于MII接口详见[MAC和PHY](https://github.com/awokezhou/LinuxPage/wiki/MAC%E5%92%8CPHY))，而AN处于PHY的底部，自然也要受到MAC的管理。
+
+![The Interface with MAC](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_02.png)
+
+PHY层对AN的管理位于PCS层，通过一些和自协商相关的寄存器对PHY层的自协商进行配置，位于更高层的MAC可以通过MDC/MDIO接口对PHY层的自协商寄存器进行配置以管理PHY的自协商工作
+
+若干个PHY层的AN寄存器存储着本设备的操作模式信息，这些寄存器也控制着设备的重新协商以及PMAs的开关。这些寄存器包括：
+
+* Control Register，控制寄存器，管理PHY的reset、AN使能、重新协商、速率选择和双工模式等
+
+* Status Register，状态寄存器，包括PHY支持的速率模式、AN能力、连接状态、Jabber检测等
+
+* Auto-Negotiation Advertisement Register，自协商通知寄存器，包含自己支持的自协商速率、双工模式，PAUSE等
+
+* Link Partner Base Page Ability，连接对端基页寄存器，存储自协商对端速率、双工模式等
+
+* Auto-Negotiation Expansion Register，自协商扩展寄存器
+
+* Auto-Negotiation Next Page Transmit Register，自协商Next Page 传输寄存器
+
+* Link Partner Ability Next Page Register，自协商对端Next Page寄存器
+
+* Master/Slave Control Register，主/从控制寄存器，包括主从配置使能、主从配置值、端口类型等
+
+* Master/Slave Status Register，主从状态寄存器，包括主从状态等信息
+
+### 与媒介的接口
+
+AN仅仅使用脉冲信号在媒介中进行自协商工作，使用的信号与10BASE-T相似，这使得较老的10BASE-T标准仍然可以使用自协商。10Mb/s标准通过传输和接收LIT(Link Integrity Test，连接完整性测试)脉冲来检测与另一个设备的活跃连接。LIT后来改名为NLP(Normal Link Pulses，正常连接脉冲)，它们是一样的，它由一个持续时间为100ns，间隔为16ms(+/-8ms)的单极性正向脉冲构成。
+
+在100Mb/s标准中，使用了FLP(Fast Link Pulse，快速连接脉冲)代替NLP，一个单一的FLP突发由一个串行的33个脉冲构成，总共长为2ms，突发之间的间隔仍为16+/-8ms，每个单独的脉冲持续125us，间隔为62.5+/-7us。
+
+![The Interface with MAC](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_03.png)
 
