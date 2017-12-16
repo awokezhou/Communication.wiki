@@ -33,7 +33,7 @@ IEEE 802.3u 100Mb/s和IEEE 802.3ab standard Gigabit Ethernet推出后，网络�
 
 设备的速率和双工模式变得越来越多，越来越复杂，为什么要让用户来配置这么麻烦的事情？复杂的配置已经把用户搞得晕头转向，更不用说要配置48 port或者96 port 交换机的网络管理人员！设计一种在通信双方自动协商出最佳速率最佳双工模式的协议，可以大大减少用户和网络管理者的配置工作，也减少配置出错的可能性。
 
-## AN如何工作
+## 什么是AN
 
 ### 操作模式
 网络设备在连接到媒介后，会自动与对端设备交换一些管理信息，这些信息主要是由每个设备的操作模式构成的，操作模式包括以下内容
@@ -81,4 +81,38 @@ AN仅仅使用脉冲信号在媒介中进行自协商工作，使用的信号与
 
 在100Mb/s标准中，使用了FLP(Fast Link Pulse，快速连接脉冲)代替NLP，一个单一的FLP突发由一个串行的33个脉冲构成，总共长为2ms，突发之间的间隔仍为16+/-8ms，每个单独的脉冲持续125us，间隔为62.5+/-7us。
 
+![NLP and FLP Timing](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_03.png)
 
+如上图，NLP为一个单脉冲，FLP为一串突发。FLP的脉冲由数据信号和时钟信号交替，第一个脉冲为时钟信号，然后偶数位为数据信号，奇数位为时钟信号。数据信号共16个bit，有脉冲代表1，没有脉冲代表0，一共2Byte。这2字节的数据组成了LCW(Link Code Word，连接码字)，自协商信息就在其中。
+
+# AN如何工作
+
+## 管理信息交换
+
+自协商很大一部分工作就是在连接建立之前，互相交换管理信息。信息传输的形式就是FLP，16bit的数据与17bit的时钟信号交替，16bit数据包含要交换的信息，如上文说到的，这16bit叫做LCW、FLP Burst或者Page。
+
+在自协商过程中，有3种Page：Base Page、Message Page和Unformatted Page，Message Page和Unformatted Page统称Next Pages。
+
+* The Base Page
+
+Base Page总是被传输的第一个Page，包含10BASE-T、100BASE-TX、100BASET4、和PAUSE的能力。这个Page表示一次自协商程序的开始。
+
+* Next Pages
+
+Next Pages在Base Page之后，有Message Page和Unformatted Page两种。Message Page中每一个会携带一个序号，标识出不同类型，由协议规定，例如一个序号为8的Message Page表示两个Unformatted Page即将到来，并且它们要携带000BASE-T能力的信息。Unformatted Page包含11bit的信息，这些Page的内容可以由先前的Message Page来定义。
+
+![Pages](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_04.png)
+
+上表中显示了3种Page的每一bit的含义，每一种类型的Page长度都为16bit，但是配置有些不同。其中某些bit比较特殊
+
+* Acknowledge Bit：告诉连接对端本设备已经接收到了它的最后一个Page
+
+* NextPage Bit：告诉连接对端在当前Page之后本设备将要发送下一个Page
+
+* Toggle Bit：允许对端来区分连续Page之间的不同
+
+* Message Page Bit：告诉连接对端这个Page携带了Message序号，对端可以此知道下一个将要接收的是什么Page
+
+
+
+ 
