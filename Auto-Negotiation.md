@@ -81,5 +81,4 @@ AN仅仅使用脉冲信号在媒介中进行自协商工作，使用的信号与
 
 在100Mb/s标准中，使用了FLP(Fast Link Pulse，快速连接脉冲)代替NLP，一个单一的FLP突发由一个串行的33个脉冲构成，总共长为2ms，突发之间的间隔仍为16+/-8ms，每个单独的脉冲持续125us，间隔为62.5+/-7us。
 
-![The Interface with MAC](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_03.png)
 
