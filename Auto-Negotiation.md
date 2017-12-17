@@ -113,6 +113,18 @@ Next Pages在Base Page之后，有Message Page和Unformatted Page两种。Messag
 
 * Message Page Bit：告诉连接对端这个Page携带了Message序号，对端可以此知道下一个将要接收的是什么Page
 
+### Next Page交换
+
+Next Page的存在，使得自协商能够传输和交换的信息量更多，这对于1000BASE-T，或者是即将到来的10GBASE-T，还有其他的新技术而言，都是很有利的。Next Page的交换是依靠在每一个Page末尾即Bit15的“Next Page”位来生效的，当这一位被置位，表明连接对端想要发送一些附加Page过来，而不是发送连接信号。如果设备没有Pages要发送了，会发送一个“NULL Message” Page，表明连接的结束。
+
+典型的Next Page交换有以下几种
+
+* Message Code 8 Page，随后两个Unformatted Pages，作为1000BASE-T能力的交换
+* Message Code 7 Page，随后一个Unformatted Pages，作为100BASE-T2能力的交换
+* Message Code 4 Page，随后一个Unformatted Pages，表明Unformatted Page携带一个远程错误信息
+
+## 仲裁
+
 
 
  
