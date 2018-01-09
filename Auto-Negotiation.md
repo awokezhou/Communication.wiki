@@ -125,6 +125,6 @@ Next Page的存在，使得自协商能够传输和交换的信息量更多，�
 
 ## 仲裁
 
-
+![Pages](https://github.com/awokezhou/communication/blob/master/res/img/proto_AN_06.png)
 
  
